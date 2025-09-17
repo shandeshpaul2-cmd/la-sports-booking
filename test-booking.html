@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Booking Functionality</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; text-align: center; margin-bottom: 30px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 2px solid #ddd; border-radius: 8px; }
+        .test-section h3 { color: #555; margin-top: 0; }
+        .btn { background: #007bff; color: white; padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; margin: 5px; font-size: 16px; }
+        .btn:hover { background: #0056b3; }
+        .btn.success { background: #28a745; }
+        .btn.danger { background: #dc3545; }
+        .log { background: #f8f9fa; border: 1px solid #ddd; border-radius: 4px; padding: 15px; margin: 10px 0; font-family: monospace; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 4px; font-weight: bold; }
+        .status.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .status.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .status.info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .booking-form { background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .form-group { margin: 15px 0; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #007bff; box-shadow: 0 0 0 2px rgba(0,123,255,0.25); }
+        .time-slots { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
+        .time-slot { background: #e9ecef; padding: 10px 15px; border-radius: 6px; cursor: pointer; border: 2px solid transparent; }
+        .time-slot:hover { background: #dee2e6; }
+        .time-slot.selected { background: #007bff; color: white; border-color: #0056b3; }
+        .date-options { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
+        .date-option { background: #e9ecef; padding: 10px 15px; border-radius: 6px; cursor: pointer; border: 2px solid transparent; }
+        .date-option:hover { background: #dee2e6; }
+        .date-option.selected { background: #007bff; color: white; border-color: #0056b3; }
+        .hidden { display: none; }
+        .booking-summary { background: #e8f5e8; padding: 15px; border-radius: 6px; margin: 15px 0; }
+        .booking-summary h4 { margin-top: 0; color: #155724; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 LA Sports Booking Test</h1>
+
+        <div class="test-section">
+            <h3>Test Controls</h3>
+            <button class="btn" onclick="testInitialization()">Test Initialization</button>
+            <button class="btn" onclick="testDateGeneration()">Test Date Generation</button>
+            <button class="btn" onclick="testTimeSlotGeneration()">Test Time Slots</button>
+            <button class="btn" onclick="testBookingFlow()">Test Complete Flow</button>
+            <button class="btn danger" onclick="clearLocalStorage()">Clear Local Storage</button>
+            <button class="btn success" onclick="saveTestData()">Save Test Data</button>
+        </div>
+
+        <div class="test-section">
+            <h3>Test Booking Form</h3>
+            <div class="booking-form">
+                <div class="form-group">
+                    <label>Select Date:</label>
+                    <div id="test-dates" class="date-options">
+                        <!-- Dates will be populated here -->
+                    </div>
+                </div>
+
+                <div id="test-time-section" class="form-group hidden">
+                    <label>Select Time:</label>
+                    <div id="test-time-slots" class="time-slots">
+                        <!-- Time slots will be populated here -->
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Full Name:</label>
+                    <input type="text" id="test-name" placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="test-email" placeholder="Enter your email">
+                </div>
+
+                <div class="form-group">
+                    <label>Phone:</label>
+                    <input type="tel" id="test-phone" placeholder="Enter your phone number">
+                </div>
+
+                <button class="btn success" onclick="processTestBooking()">Process Test Booking</button>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Booking Summary</h3>
+            <div id="test-summary" class="booking-summary hidden">
+                <h4>Booking Details</h4>
+                <div id="summary-content"></div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test Log</h3>
+            <div id="test-log" class="log">Test log will appear here...</div>
+        </div>
+    </div>
+
+    <script>
+        let testBookingData = {
+            date: null,
+            time: null,
+            name: '',
+            email: '',
+            phone: '',
+            price: 1000
+        };
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logDiv = document.getElementById('test-log');
+            const logEntry = `[${timestamp}] ${message}\n`;
+            logDiv.textContent += logEntry;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.createElement('div');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+
+            const container = document.querySelector('.container');
+            container.insertBefore(statusDiv, container.firstChild);
+
+            setTimeout(() => {
+                statusDiv.remove();
+            }, 5000);
+        }
+
+        function testInitialization() {
+            log('🧪 Testing initialization...');
+
+            try {
+                // Test DOM elements
+                const testDates = document.getElementById('test-dates');
+                const testTimeSlots = document.getElementById('test-time-slots');
+                const testTimeSection = document.getElementById('test-time-section');
+
+                log(`✅ DOM elements found:`, {
+                    testDates: !!testDates,
+                    testTimeSlots: !!testTimeSlots,
+                    testTimeSection: !!testTimeSection
+                });
+
+                // Test localStorage
+                const testStorage = localStorage.getItem('laSportsBookings');
+                log(`📁 Existing bookings: ${testStorage ? 'Found' : 'None'}`);
+
+                showStatus('Initialization test completed successfully!', 'success');
+                log('✅ Initialization test passed');
+
+            } catch (error) {
+                log(`❌ Initialization test failed: ${error.message}`);
+                showStatus('Initialization test failed!', 'error');
+            }
+        }
+
+        function testDateGeneration() {
+            log('🧪 Testing date generation...');
+
+            try {
+                const testDates = document.getElementById('test-dates');
+                testDates.innerHTML = '';
+
+                const today = new Date();
+                for (let i = 0; i < 7; i++) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() + i);
+
+                    const dateOption = document.createElement('div');
+                    dateOption.className = 'date-option';
+                    dateOption.innerHTML = `
+                        <div>${date.toLocaleDateString('en-US', { weekday: 'short' })}</div>
+                        <div>${date.getDate()}</div>
+                        <div>${date.toLocaleDateString('en-US', { month: 'short' })}</div>
+                    `;
+
+                    dateOption.addEventListener('click', function() {
+                        selectTestDate(date, dateOption);
+                    });
+
+                    testDates.appendChild(dateOption);
+                }
+
+                log(`✅ Generated ${testDates.children.length} dates`);
+                showStatus('Date generation test completed!', 'success');
+
+            } catch (error) {
+                log(`❌ Date generation test failed: ${error.message}`);
+                showStatus('Date generation test failed!', 'error');
+            }
+        }
+
+        function selectTestDate(date, element) {
+            log(`📅 Test date selected: ${date.toLocaleDateString()}`);
+
+            // Remove previous selection
+            document.querySelectorAll('.date-option.selected').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+
+            // Add selection
+            element.classList.add('selected');
+            testBookingData.date = date;
+
+            // Show time selection
+            document.getElementById('test-time-section').classList.remove('hidden');
+            generateTestTimeSlots();
+        }
+
+        function generateTestTimeSlots() {
+            log('⏰ Generating test time slots...');
+
+            try {
+                const testTimeSlots = document.getElementById('test-time-slots');
+                testTimeSlots.innerHTML = '';
+
+                // Generate time slots
+                for (let hour = 6; hour <= 22; hour++) {
+                    const time = `${hour.toString().padStart(2, '0')}:00`;
+
+                    const timeSlot = document.createElement('div');
+                    timeSlot.className = 'time-slot';
+                    timeSlot.textContent = time;
+
+                    timeSlot.addEventListener('click', function() {
+                        selectTestTime(time, timeSlot);
+                    });
+
+                    testTimeSlots.appendChild(timeSlot);
+                }
+
+                log(`✅ Generated ${testTimeSlots.children.length} time slots`);
+
+            } catch (error) {
+                log(`❌ Time slot generation failed: ${error.message}`);
+            }
+        }
+
+        function selectTestTime(time, element) {
+            log(`⏰ Test time selected: ${time}`);
+
+            // Remove previous selection
+            document.querySelectorAll('.time-slot.selected').forEach(slot => {
+                slot.classList.remove('selected');
+            });
+
+            // Add selection
+            element.classList.add('selected');
+            testBookingData.time = time;
+        }
+
+        function testTimeSlotGeneration() {
+            log('🧪 Testing time slot generation...');
+
+            if (!testBookingData.date) {
+                log('❌ No date selected for time slot test');
+                showStatus('Please select a date first!', 'error');
+                return;
+            }
+
+            generateTestTimeSlots();
+            showStatus('Time slot generation test completed!', 'success');
+        }
+
+        function testBookingFlow() {
+            log('🧪 Testing complete booking flow...');
+
+            try {
+                // Test 1: Initialization
+                testInitialization();
+
+                // Test 2: Date generation
+                testDateGeneration();
+
+                // Test 3: Time slot generation (after a short delay)
+                setTimeout(() => {
+                    if (testBookingData.date) {
+                        testTimeSlotGeneration();
+                    }
+                }, 1000);
+
+                showStatus('Complete booking flow test started!', 'info');
+
+            } catch (error) {
+                log(`❌ Complete flow test failed: ${error.message}`);
+                showStatus('Complete flow test failed!', 'error');
+            }
+        }
+
+        function processTestBooking() {
+            log('🧪 Processing test booking...');
+
+            try {
+                // Get form data
+                testBookingData.name = document.getElementById('test-name').value.trim();
+                testBookingData.email = document.getElementById('test-email').value.trim();
+                testBookingData.phone = document.getElementById('test-phone').value.trim();
+
+                // Validate
+                if (!testBookingData.date || !testBookingData.time) {
+                    log('❌ Please select date and time');
+                    showStatus('Please select date and time!', 'error');
+                    return;
+                }
+
+                if (!testBookingData.name || !testBookingData.email || !testBookingData.phone) {
+                    log('❌ Please fill in all contact details');
+                    showStatus('Please fill in all contact details!', 'error');
+                    return;
+                }
+
+                // Create booking
+                const booking = {
+                    id: 'TEST' + Date.now(),
+                    ...testBookingData,
+                    status: 'confirmed',
+                    createdAt: new Date().toISOString(),
+                    totalAmount: testBookingData.price
+                };
+
+                // Save to localStorage
+                const existingBookings = JSON.parse(localStorage.getItem('laSportsBookings')) || [];
+                existingBookings.push(booking);
+                localStorage.setItem('laSportsBookings', JSON.stringify(existingBookings));
+
+                // Show summary
+                showTestSummary(booking);
+
+                log('✅ Test booking processed successfully!');
+                log(`📋 Booking ID: ${booking.id}`);
+                showStatus('Test booking completed successfully!', 'success');
+
+            } catch (error) {
+                log(`❌ Test booking failed: ${error.message}`);
+                showStatus('Test booking failed!', 'error');
+            }
+        }
+
+        function showTestSummary(booking) {
+            const summaryDiv = document.getElementById('test-summary');
+            const summaryContent = document.getElementById('summary-content');
+
+            summaryContent.innerHTML = `
+                <p><strong>Booking ID:</strong> ${booking.id}</p>
+                <p><strong>Date:</strong> ${booking.date.toLocaleDateString()}</p>
+                <p><strong>Time:</strong> ${booking.time}</p>
+                <p><strong>Name:</strong> ${booking.name}</p>
+                <p><strong>Email:</strong> ${booking.email}</p>
+                <p><strong>Phone:</strong> ${booking.phone}</p>
+                <p><strong>Total Amount:</strong> ₹${booking.price.toLocaleString()}</p>
+                <p><strong>Status:</strong> ${booking.status}</p>
+            `;
+
+            summaryDiv.classList.remove('hidden');
+        }
+
+        function clearLocalStorage() {
+            log('🧹 Clearing local storage...');
+            localStorage.clear();
+            log('✅ Local storage cleared');
+            showStatus('Local storage cleared!', 'info');
+        }
+
+        function saveTestData() {
+            log('💾 Saving test data...');
+
+            const testData = {
+                timestamp: new Date().toISOString(),
+                bookingData: testBookingData,
+                bookings: JSON.parse(localStorage.getItem('laSportsBookings')) || [],
+                availability: JSON.parse(localStorage.getItem('laSportsAvailability')) || {}
+            };
+
+            localStorage.setItem('laSportsTestData', JSON.stringify(testData));
+            log('✅ Test data saved');
+            showStatus('Test data saved!', 'success');
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🚀 Test page loaded');
+            testInitialization();
+        });
+    </script>
+</body>
+</html>

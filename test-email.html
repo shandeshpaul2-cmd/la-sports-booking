@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Service Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; text-align: center; margin-bottom: 30px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 2px solid #ddd; border-radius: 8px; }
+        .form-group { margin: 15px 0; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #007bff; box-shadow: 0 0 0 2px rgba(0,123,255,0.25); }
+        .btn { background: #007bff; color: white; padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; margin: 5px; font-size: 16px; }
+        .btn:hover { background: #0056b3; }
+        .btn.success { background: #28a745; }
+        .btn.danger { background: #dc3545; }
+        .btn.warning { background: #ffc107; color: #212529; }
+        .log { background: #f8f9fa; border: 1px solid #ddd; border-radius: 4px; padding: 15px; margin: 10px 0; font-family: monospace; white-space: pre-wrap; max-height: 400px; overflow-y: auto; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 4px; font-weight: bold; }
+        .status.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .status.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .status.info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .status.warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        .email-preview { background: #f8f9fa; border: 1px solid #ddd; border-radius: 4px; padding: 15px; margin: 10px 0; font-family: monospace; white-space: pre-wrap; }
+        .config-info { background: #e7f3ff; border: 1px solid #b6d7ff; border-radius: 4px; padding: 15px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📧 Email Service Test</h1>
+
+        <div class="test-section">
+            <h3>Email Service Configuration</h3>
+            <div class="config-info">
+                <h4>Real Email Service (EmailJS)</h4>
+                <p><strong>Status:</strong> <span id="real-status">Checking...</span></p>
+                <p><strong>User ID:</strong> xzQUH9X0rFFcSg-5A</p>
+                <p><strong>Service ID:</strong> service_zzgacvj</p>
+                <p><strong>Template ID:</strong> template_ckkp7j8</p>
+                <p><strong>Admin Email:</strong> lasportshennur@gmail.com</p>
+            </div>
+            <div class="config-info">
+                <h4>Simple Email Service (mailto)</h4>
+                <p><strong>Status:</strong> <span id="simple-status">Available</span></p>
+                <p><strong>Method:</strong> Opens user's email client</p>
+                <p><strong>Admin Email:</strong> lasportshennur@gmail.com</p>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test Email Data</h3>
+            <div class="form-group">
+                <label>Customer Name:</label>
+                <input type="text" id="test-name" value="Test Customer" placeholder="Enter customer name">
+            </div>
+            <div class="form-group">
+                <label>Customer Email:</label>
+                <input type="email" id="test-email" value="test@example.com" placeholder="Enter customer email">
+            </div>
+            <div class="form-group">
+                <label>Customer Phone:</label>
+                <input type="tel" id="test-phone" value="+91 9876543210" placeholder="Enter customer phone">
+            </div>
+            <div class="form-group">
+                <label>Booking Date:</label>
+                <input type="date" id="test-date">
+            </div>
+            <div class="form-group">
+                <label>Booking Time:</label>
+                <select id="test-time">
+                    <option value="06:00">6:00 AM</option>
+                    <option value="07:00">7:00 AM</option>
+                    <option value="08:00">8:00 AM</option>
+                    <option value="09:00">9:00 AM</option>
+                    <option value="10:00">10:00 AM</option>
+                    <option value="11:00">11:00 AM</option>
+                    <option value="16:00">4:00 PM</option>
+                    <option value="17:00">5:00 PM</option>
+                    <option value="18:00">6:00 PM</option>
+                    <option value="19:00">7:00 PM</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>Email Tests</h3>
+            <button class="btn" onclick="testRealEmailService()">Test Real Email Service</button>
+            <button class="btn" onclick="testSimpleEmailService()">Test Simple Email Service</button>
+            <button class="btn success" onclick="testBothServices()">Test Both Services</button>
+            <button class="btn warning" onclick="previewEmails()">Preview Email Content</button>
+            <button class="btn danger" onclick="clearTestLog()">Clear Log</button>
+        </div>
+
+        <div class="test-section">
+            <h3>Email Preview</h3>
+            <div id="email-preview" class="email-preview">Email preview will appear here...</div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test Log</h3>
+            <div id="test-log" class="log">Email test log will appear here...</div>
+        </div>
+    </div>
+
+    <script src="email-service-simple.js"></script>
+    <script src="email-service-real.js"></script>
+    <script>
+        // Set default date to tomorrow
+        document.getElementById('test-date').valueAsDate = new Date(Date.now() + 86400000);
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logDiv = document.getElementById('test-log');
+            const logEntry = `[${timestamp}] ${message}\n`;
+            logDiv.textContent += logEntry;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.createElement('div');
+            statusDiv.className = `status ${type}`;
+            statusDiv.textContent = message;
+
+            const container = document.querySelector('.container');
+            container.insertBefore(statusDiv, container.firstChild);
+
+            setTimeout(() => {
+                statusDiv.remove();
+            }, 5000);
+        }
+
+        function checkEmailServices() {
+            log('🔍 Checking email service availability...');
+
+            // Check Real Email Service
+            const realStatus = document.getElementById('real-status');
+            if (typeof RealEmailService !== 'undefined') {
+                realStatus.textContent = 'Available';
+                realStatus.style.color = '#28a745';
+                log('✅ Real Email Service (EmailJS) is available');
+            } else {
+                realStatus.textContent = 'Not Available';
+                realStatus.style.color = '#dc3545';
+                log('❌ Real Email Service (EmailJS) is not available');
+            }
+
+            // Check Simple Email Service
+            const simpleStatus = document.getElementById('simple-status');
+            if (typeof SimpleEmailService !== 'undefined') {
+                simpleStatus.textContent = 'Available';
+                simpleStatus.style.color = '#28a745';
+                log('✅ Simple Email Service (mailto) is available');
+            } else {
+                simpleStatus.textContent = 'Not Available';
+                simpleStatus.style.color = '#dc3545';
+                log('❌ Simple Email Service (mailto) is not available');
+            }
+        }
+
+        function getTestBookingData() {
+            return {
+                id: 'TEST-' + Date.now(),
+                name: document.getElementById('test-name').value,
+                email: document.getElementById('test-email').value,
+                phone: document.getElementById('test-phone').value,
+                date: new Date(document.getElementById('test-date').value),
+                time: document.getElementById('test-time').value,
+                court: '6',
+                duration: 60,
+                price: 1000,
+                status: 'confirmed',
+                createdAt: new Date().toISOString()
+            };
+        }
+
+        async function testRealEmailService() {
+            log('🧪 Testing Real Email Service (EmailJS)...');
+
+            try {
+                if (typeof RealEmailService === 'undefined') {
+                    log('❌ Real Email Service is not available');
+                    showStatus('Real Email Service not available!', 'error');
+                    return;
+                }
+
+                const bookingData = getTestBookingData();
+                const emailService = new RealEmailService();
+
+                log('📧 Sending admin notification...');
+                await emailService.sendAdminNotification(bookingData);
+
+                log('📧 Sending customer confirmation...');
+                await emailService.sendCustomerConfirmation(bookingData);
+
+                log('✅ Real Email Service test completed successfully!');
+                showStatus('Real Email Service test successful!', 'success');
+
+            } catch (error) {
+                log(`❌ Real Email Service test failed: ${error.message}`);
+                showStatus('Real Email Service test failed!', 'error');
+            }
+        }
+
+        async function testSimpleEmailService() {
+            log('🧪 Testing Simple Email Service (mailto)...');
+
+            try {
+                if (typeof SimpleEmailService === 'undefined') {
+                    log('❌ Simple Email Service is not available');
+                    showStatus('Simple Email Service not available!', 'error');
+                    return;
+                }
+
+                const bookingData = getTestBookingData();
+                const emailService = new SimpleEmailService();
+
+                log('📧 Sending admin notification...');
+                await emailService.sendAdminNotification(bookingData);
+
+                log('📧 Sending customer confirmation...');
+                await emailService.sendCustomerConfirmation(bookingData);
+
+                log('✅ Simple Email Service test completed successfully!');
+                showStatus('Simple Email Service test successful!', 'success');
+
+            } catch (error) {
+                log(`❌ Simple Email Service test failed: ${error.message}`);
+                showStatus('Simple Email Service test failed!', 'error');
+            }
+        }
+
+        async function testBothServices() {
+            log('🧪 Testing both email services...');
+
+            try {
+                const bookingData = getTestBookingData();
+
+                // Test Real Email Service first
+                if (typeof RealEmailService !== 'undefined') {
+                    log('📧 Testing Real Email Service...');
+                    const realService = new RealEmailService();
+                    try {
+                        await realService.sendAdminNotification(bookingData);
+                        await realService.sendCustomerConfirmation(bookingData);
+                        log('✅ Real Email Service test successful');
+                    } catch (error) {
+                        log(`⚠️ Real Email Service failed: ${error.message}`);
+                    }
+                }
+
+                // Test Simple Email Service
+                if (typeof SimpleEmailService !== 'undefined') {
+                    log('📧 Testing Simple Email Service...');
+                    const simpleService = new SimpleEmailService();
+                    await simpleService.sendAdminNotification(bookingData);
+                    await simpleService.sendCustomerConfirmation(bookingData);
+                    log('✅ Simple Email Service test successful');
+                }
+
+                log('✅ Both email services test completed!');
+                showStatus('Both email services test completed!', 'success');
+
+            } catch (error) {
+                log(`❌ Both email services test failed: ${error.message}`);
+                showStatus('Email services test failed!', 'error');
+            }
+        }
+
+        function previewEmails() {
+            log('👁️ Previewing email content...');
+
+            const bookingData = getTestBookingData();
+            let preview = '';
+
+            // Preview Admin Email
+            if (typeof RealEmailService !== 'undefined') {
+                const realService = new RealEmailService();
+                preview += '=== ADMIN EMAIL (Real Service) ===\n\n';
+                preview += `To: lasportshennur@gmail.com\n`;
+                preview += `Subject: New Booking - LA Sports - ${bookingData.date.toDateString()}\n\n`;
+                preview += realService.createAdminEmailBody(bookingData);
+                preview += '\n\n';
+            }
+
+            // Preview Customer Email
+            if (typeof RealEmailService !== 'undefined') {
+                const realService = new RealEmailService();
+                preview += '=== CUSTOMER EMAIL (Real Service) ===\n\n';
+                preview += `To: ${bookingData.email}\n`;
+                preview += `Subject: Booking Confirmed - LA Sports - ${bookingData.date.toDateString()}\n\n`;
+                preview += realService.createCustomerEmailBody(bookingData);
+                preview += '\n\n';
+            }
+
+            // Preview Simple Service Emails
+            if (typeof SimpleEmailService !== 'undefined') {
+                const simpleService = new SimpleEmailService();
+                preview += '=== ADMIN EMAIL (Simple Service) ===\n\n';
+                preview += `To: lasportshennur@gmail.com\n`;
+                preview += `Subject: New Booking - LA Sports - ${bookingData.date.toDateString()}\n\n`;
+                preview += simpleService.createAdminEmailBody(bookingData);
+                preview += '\n\n';
+
+                preview += '=== CUSTOMER EMAIL (Simple Service) ===\n\n';
+                preview += `To: ${bookingData.email}\n`;
+                preview += `Subject: Booking Confirmed - LA Sports - ${bookingData.date.toDateString()}\n\n`;
+                preview += simpleService.createCustomerEmailBody(bookingData);
+            }
+
+            document.getElementById('email-preview').textContent = preview;
+            log('✅ Email preview generated');
+            showStatus('Email preview generated!', 'info');
+        }
+
+        function clearTestLog() {
+            document.getElementById('test-log').textContent = 'Email test log cleared...\n';
+            log('🧹 Test log cleared');
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            log('🚀 Email test page loaded');
+            checkEmailServices();
+        });
+    </script>
+</body>
+</html>

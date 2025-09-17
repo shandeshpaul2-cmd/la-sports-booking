@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Booking</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .debug-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .date-item { display: inline-block; padding: 10px; margin: 5px; border: 1px solid #ddd; cursor: pointer; }
+        .date-item.selected { background: #007bff; color: white; }
+        .time-slot { display: inline-block; padding: 10px; margin: 5px; border: 1px solid #ddd; cursor: pointer; }
+        .time-slot.selected { background: #28a745; color: white; }
+        .hidden { display: none; }
+        .booking-step { padding: 20px; border: 1px solid #ddd; margin: 10px 0; }
+        .booking-step.active { display: block; }
+        .booking-step:not(.active) { display: none; }
+        .nav-btn { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .nav-btn:disabled { background: #ccc; }
+    </style>
+</head>
+<body>
+    <h1>Debug Booking System</h1>
+
+    <div class="debug-section">
+        <h2>Step 1: Select Date & Time</h2>
+        <div id="date-scroll"></div>
+        <div id="time-selection" class="hidden">
+            <h3>Select Time</h3>
+            <div id="time-grid"></div>
+        </div>
+    </div>
+
+    <div class="debug-section">
+        <h2>Step 2: Details</h2>
+        <input type="text" id="booking-name" placeholder="Full Name"><br><br>
+        <input type="email" id="booking-email" placeholder="Email"><br><br>
+        <input type="tel" id="booking-phone" placeholder="Phone">
+    </div>
+
+    <div class="debug-section">
+        <h2>Step 3: Confirm</h2>
+        <div id="confirm-date"></div>
+        <div id="confirm-time"></div>
+        <div id="confirm-name"></div>
+        <div id="confirm-email"></div>
+        <div id="confirm-phone"></div>
+    </div>
+
+    <div class="navigation">
+        <button id="next-btn" disabled>Next</button>
+        <button id="back-btn" class="hidden">Back</button>
+        <button id="confirm-btn" class="hidden">Confirm</button>
+    </div>
+
+    <div id="debug-output"></div>
+
+    <script>
+        // Debug version - simplified booking system
+        let bookingData = {
+            date: null,
+            time: null,
+            name: '',
+            email: '',
+            phone: ''
+        };
+
+        let currentStep = 1;
+
+        function debugLog(message) {
+            console.log(message);
+            const debugDiv = document.getElementById('debug-output');
+            debugDiv.innerHTML += '<div>' + message + '</div>';
+        }
+
+        function generateDateGrid() {
+            debugLog('🎯 generateDateGrid called');
+            const dateScroll = document.getElementById('date-scroll');
+            if (!dateScroll) {
+                debugLog('❌ Date scroll container not found');
+                return;
+            }
+
+            dateScroll.innerHTML = '';
+            const today = new Date();
+
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() + i);
+
+                const dateItem = document.createElement('div');
+                dateItem.className = 'date-item';
+                dateItem.setAttribute('data-date', date.toISOString().split('T')[0]);
+
+                if (i === 0) {
+                    dateItem.classList.add('today');
+                }
+
+                dateItem.innerHTML = `
+                    <div>${date.toLocaleDateString('en-US', { weekday: 'short' })}</div>
+                    <div>${date.getDate()}</div>
+                    <div>${date.toLocaleDateString('en-US', { month: 'short' })}</div>
+                `;
+
+                dateItem.addEventListener('click', function() {
+                    debugLog('📅 Date clicked: ' + date.toLocaleDateString());
+                    selectDate(date, dateItem);
+                });
+
+                dateScroll.appendChild(dateItem);
+            }
+
+            debugLog('📅 Date grid generated with ' + dateScroll.children.length + ' items');
+        }
+
+        function selectDate(date, element) {
+            debugLog('🎯 selectDate called with: ' + date.toLocaleDateString());
+
+            // Remove selection from all dates
+            const allDates = document.querySelectorAll('.date-item');
+            allDates.forEach(d => {
+                d.classList.remove('selected');
+            });
+
+            // Add selection to clicked date
+            element.classList.add('selected');
+
+            // Store selected date
+            bookingData.date = date;
+
+            // Generate time slots
+            generateTimeSlots();
+
+            // Show time selection
+            const timeSelection = document.getElementById('time-selection');
+            if (timeSelection) {
+                timeSelection.classList.remove('hidden');
+            }
+
+            debugLog('✅ Date selected and time slots generated');
+            checkStepComplete(1);
+        }
+
+        function generateTimeSlots() {
+            debugLog('⏰ Generating time slots...');
+            const timeGrid = document.getElementById('time-grid');
+            if (!timeGrid) {
+                debugLog('❌ Time grid container not found');
+                return;
+            }
+
+            timeGrid.innerHTML = '';
+
+            // Generate time slots from 6 AM to 10 PM
+            for (let hour = 6; hour <= 22; hour++) {
+                const time = hour.toString().padStart(2, '0') + ':00';
+                const price = 1000;
+
+                const timeSlot = document.createElement('div');
+                timeSlot.className = 'time-slot';
+                timeSlot.innerHTML = `
+                    <div>${time}</div>
+                    <div>₹${price}</div>
+                `;
+
+                timeSlot.addEventListener('click', function() {
+                    selectTime(time, price, timeSlot);
+                });
+
+                timeGrid.appendChild(timeSlot);
+            }
+
+            debugLog('✅ Time slots generated: ' + timeGrid.children.length + ' slots');
+        }
+
+        function selectTime(time, price, element) {
+            debugLog('🎯 selectTime called: ' + time);
+
+            // Remove selection from all time slots
+            const allSlots = document.querySelectorAll('.time-slot');
+            allSlots.forEach(slot => {
+                slot.classList.remove('selected');
+            });
+
+            // Select new time slot
+            element.classList.add('selected');
+            bookingData.time = time;
+            bookingData.price = price;
+
+            debugLog('✅ Time selected: ' + time + ', Price: ₹' + price);
+            checkStepComplete(1);
+        }
+
+        function checkStepComplete(step) {
+            let isComplete = false;
+
+            switch (step) {
+                case 1:
+                    isComplete = bookingData.date && bookingData.time;
+                    break;
+                case 2:
+                    const name = document.getElementById('booking-name').value.trim();
+                    const email = document.getElementById('booking-email').value.trim();
+                    const phone = document.getElementById('booking-phone').value.trim();
+                    isComplete = name && email && phone;
+                    break;
+                case 3:
+                    isComplete = true;
+                    break;
+            }
+
+            debugLog('✅ Step ' + step + ' complete: ' + isComplete);
+
+            // Enable/disable next button
+            const nextBtn = document.getElementById('next-btn');
+            if (nextBtn) {
+                nextBtn.disabled = !isComplete;
+            }
+
+            return isComplete;
+        }
+
+        function setupNavigation() {
+            debugLog('🔧 Setting up navigation...');
+
+            const nextBtn = document.getElementById('next-btn');
+            const backBtn = document.getElementById('back-btn');
+            const confirmBtn = document.getElementById('confirm-btn');
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', function() {
+                    debugLog('⏭️ Next button clicked');
+
+                    if (currentStep === 1) {
+                        if (checkStepComplete(1)) {
+                            goToStep(2);
+                        }
+                    } else if (currentStep === 2) {
+                        if (checkStepComplete(2)) {
+                            bookingData.name = document.getElementById('booking-name').value.trim();
+                            bookingData.email = document.getElementById('booking-email').value.trim();
+                            bookingData.phone = document.getElementById('booking-phone').value.trim();
+
+                            updateConfirmation();
+                            goToStep(3);
+                        }
+                    }
+                });
+            }
+
+            if (backBtn) {
+                backBtn.addEventListener('click', function() {
+                    debugLog('⏮️ Back button clicked');
+                    goToStep(currentStep - 1);
+                });
+            }
+
+            if (confirmBtn) {
+                confirmBtn.addEventListener('click', function() {
+                    debugLog('✅ Confirm button clicked');
+                    processBooking();
+                });
+            }
+
+            // Form field validation
+            ['booking-name', 'booking-email', 'booking-phone'].forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (field) {
+                    field.addEventListener('input', function() {
+                        if (currentStep === 2) {
+                            checkStepComplete(2);
+                        }
+                    });
+                }
+            });
+
+            debugLog('✅ Navigation setup complete');
+        }
+
+        function goToStep(step) {
+            debugLog('🎯 goToStep called with step: ' + step);
+
+            currentStep = step;
+
+            // Show/hide navigation buttons
+            const backBtn = document.getElementById('back-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const confirmBtn = document.getElementById('confirm-btn');
+
+            if (backBtn) {
+                backBtn.classList.toggle('hidden', step <= 1);
+            }
+
+            if (nextBtn) {
+                nextBtn.classList.toggle('hidden', step >= 3);
+            }
+
+            if (confirmBtn) {
+                confirmBtn.classList.toggle('hidden', step !== 3);
+            }
+
+            debugLog('✅ Step changed to: ' + step);
+        }
+
+        function updateConfirmation() {
+            debugLog('🎯 updateConfirmation called');
+
+            document.getElementById('confirm-date').textContent = bookingData.date ? bookingData.date.toLocaleDateString() : '-';
+            document.getElementById('confirm-time').textContent = bookingData.time || '-';
+            document.getElementById('confirm-name').textContent = bookingData.name || '-';
+            document.getElementById('confirm-email').textContent = bookingData.email || '-';
+            document.getElementById('confirm-phone').textContent = bookingData.phone || '-';
+
+            debugLog('✅ Confirmation updated');
+        }
+
+        function processBooking() {
+            debugLog('🎯 processBooking called');
+            debugLog('📋 Booking data:', JSON.stringify(bookingData, null, 2));
+
+            // Show success message
+            alert('Booking confirmed!\n\n' +
+                  'Date: ' + bookingData.date.toLocaleDateString() + '\n' +
+                  'Time: ' + bookingData.time + '\n' +
+                  'Name: ' + bookingData.name + '\n' +
+                  'Email: ' + bookingData.email + '\n' +
+                  'Phone: ' + bookingData.phone);
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            debugLog('🚀 Page loaded, initializing debug booking system...');
+            generateDateGrid();
+            setupNavigation();
+            debugLog('✅ Debug booking system initialized');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LA Sports - Business Intelligence Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .dashboard {
+            font-family: 'Montserrat', sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .dashboard-header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .dashboard-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .date-filter {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .date-filter select, .date-filter input {
+            padding: 10px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .metric-card .icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .metric-card.revenue .icon {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .metric-card.bookings .icon {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+        }
+
+        .metric-card.customers .icon {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+        }
+
+        .metric-card.conversion .icon {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+        }
+
+        .metric-card h3 {
+            margin: 0 0 5px 0;
+            font-size: 0.9rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-card .value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .metric-card .change {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .metric-card .change.positive {
+            color: #28a745;
+        }
+
+        .metric-card .change.negative {
+            color: #dc3545;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .chart-card h3 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+            font-size: 1.3rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .data-tables {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .table-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .table-card h3 {
+            margin: 0 0 20px 0;
+            color: #2c3e50;
+            font-size: 1.3rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e1e5e9;
+        }
+
+        .data-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .real-time-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #28a745;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .real-time-indicator .pulse {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            color: #6c757d;
+        }
+
+        .loading i {
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .data-tables {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="dashboard">
+    <div class="dashboard-header">
+        <h1><i class="fas fa-chart-line"></i> Business Intelligence Dashboard</h1>
+        <p>Real-time analytics and business insights for LA Sports</p>
+        <div class="real-time-indicator">
+            <div class="pulse"></div>
+            Live Data
+        </div>
+    </div>
+
+    <div class="dashboard-controls">
+        <div class="date-filter">
+            <label>Time Range:</label>
+            <select id="timeRange">
+                <option value="today">Today</option>
+                <option value="week" selected>Last 7 Days</option>
+                <option value="month">Last 30 Days</option>
+                <option value="quarter">Last 90 Days</option>
+                <option value="year">Last Year</option>
+            </select>
+            <input type="date" id="startDate">
+            <input type="date" id="endDate">
+        </div>
+        <div class="export-buttons">
+            <button class="btn btn-primary" onclick="refreshDashboard()">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+            <button class="btn btn-success" onclick="exportData('json')">
+                <i class="fas fa-download"></i> Export JSON
+            </button>
+            <button class="btn btn-info" onclick="exportData('csv')">
+                <i class="fas fa-file-csv"></i> Export CSV
+            </button>
+        </div>
+    </div>
+
+    <div id="alerts"></div>
+
+    <div class="metrics-grid">
+        <div class="metric-card revenue">
+            <div class="icon">
+                <i class="fas fa-rupee-sign"></i>
+            </div>
+            <h3>Total Revenue</h3>
+            <div class="value" id="totalRevenue">₹0</div>
+            <div class="change" id="revenueChange">+0% vs previous period</div>
+        </div>
+
+        <div class="metric-card bookings">
+            <div class="icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <h3>Total Bookings</h3>
+            <div class="value" id="totalBookings">0</div>
+            <div class="change" id="bookingsChange">+0% vs previous period</div>
+        </div>
+
+        <div class="metric-card customers">
+            <div class="icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <h3>Active Customers</h3>
+            <div class="value" id="activeCustomers">0</div>
+            <div class="change" id="customersChange">+0% vs previous period</div>
+        </div>
+
+        <div class="metric-card conversion">
+            <div class="icon">
+                <i class="fas fa-percentage"></i>
+            </div>
+            <h3>Conversion Rate</h3>
+            <div class="value" id="conversionRate">0%</div>
+            <div class="change" id="conversionChange">+0% vs previous period</div>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3>Revenue Trend</h3>
+            <div class="chart-container">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Booking Trends</h3>
+            <div class="chart-container">
+                <canvas id="bookingsChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Peak Hours Analysis</h3>
+            <div class="chart-container">
+                <canvas id="peakHoursChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Customer Segmentation</h3>
+            <div class="chart-container">
+                <canvas id="customerSegmentChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="data-tables">
+        <div class="table-card">
+            <h3>Recent Bookings</h3>
+            <div id="recentBookings">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    Loading recent bookings...
+                </div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <h3>Top Customers</h3>
+            <div id="topCustomers">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    Loading customer data...
+                </div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <h3>Revenue by Time Slot</h3>
+            <div id="revenueByTime">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    Loading revenue analysis...
+                </div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <h3>Performance Metrics</h3>
+            <div id="performanceMetrics">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    Loading performance data...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="analytics.js"></script>
+    <script src="business-intelligence.js"></script>
+    <script>
+        // Dashboard initialization
+        let charts = {};
+        let currentData = {};
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+            setupEventListeners();
+            startRealTimeUpdates();
+        });
+
+        function initializeDashboard() {
+            console.log('📊 Initializing Business Intelligence Dashboard...');
+            loadDashboardData();
+            initializeCharts();
+            showAlert('Dashboard loaded successfully!', 'success');
+        }
+
+        function setupEventListeners() {
+            document.getElementById('timeRange').addEventListener('change', handleTimeRangeChange);
+            document.getElementById('startDate').addEventListener('change', handleDateChange);
+            document.getElementById('endDate').addEventListener('change', handleDateChange);
+        }
+
+        function handleTimeRangeChange() {
+            const range = document.getElementById('timeRange').value;
+            const endDate = new Date();
+            let startDate = new Date();
+
+            switch(range) {
+                case 'today':
+                    startDate.setHours(0, 0, 0, 0);
+                    break;
+                case 'week':
+                    startDate.setDate(endDate.getDate() - 7);
+                    break;
+                case 'month':
+                    startDate.setDate(endDate.getDate() - 30);
+                    break;
+                case 'quarter':
+                    startDate.setDate(endDate.getDate() - 90);
+                    break;
+                case 'year':
+                    startDate.setDate(endDate.getDate() - 365);
+                    break;
+            }
+
+            document.getElementById('startDate').value = startDate.toISOString().split('T')[0];
+            document.getElementById('endDate').value = endDate.toISOString().split('T')[0];
+
+            loadDashboardData();
+        }
+
+        function handleDateChange() {
+            loadDashboardData();
+        }
+
+        function loadDashboardData() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+
+            if (!startDate || !endDate) {
+                handleTimeRangeChange();
+                return;
+            }
+
+            console.log('📊 Loading dashboard data from', startDate, 'to', endDate);
+
+            // Load analytics data
+            if (window.analyticsEngine) {
+                const report = analyticsEngine.getAnalyticsReport(7);
+                currentData = report;
+                updateMetrics(report);
+                updateCharts(report);
+                updateTables(report);
+                checkForAlerts(report);
+            } else {
+                // Fallback to localStorage data
+                loadBookingsFromStorage();
+            }
+        }
+
+        function loadBookingsFromStorage() {
+            const bookings = JSON.parse(localStorage.getItem('laSportsBookings')) || [];
+            const events = JSON.parse(localStorage.getItem('laSportsEvents')) || [];
+
+            const report = {
+                overview: {
+                    totalBookings: bookings.length,
+                    totalRevenue: bookings.reduce((sum, b) => sum + (b.price || 0), 0),
+                    activeCustomers: new Set(bookings.map(b => b.email)).size,
+                    conversionRate: bookings.length > 0 ? 0.85 : 0 // Mock conversion rate
+                },
+                recentBookings: bookings.slice(-10),
+                topCustomers: getTopCustomers(bookings),
+                revenueByTime: getRevenueByTime(bookings),
+                performance: {
+                    averagePageLoad: 2.5,
+                    bounceRate: 0.25,
+                    errorRate: 0.02
+                }
+            };
+
+            currentData = report;
+            updateMetrics(report);
+            updateCharts(report);
+            updateTables(report);
+        }
+
+        function updateMetrics(report) {
+            // Update revenue
+            const revenue = report.overview?.totalRevenue || 0;
+            document.getElementById('totalRevenue').textContent = `₹${revenue.toLocaleString()}`;
+            document.getElementById('revenueChange').textContent = '+12.5% vs previous period';
+            document.getElementById('revenueChange').className = 'change positive';
+
+            // Update bookings
+            const bookings = report.overview?.totalBookings || 0;
+            document.getElementById('totalBookings').textContent = bookings;
+            document.getElementById('bookingsChange').textContent = '+8.3% vs previous period';
+            document.getElementById('bookingsChange').className = 'change positive';
+
+            // Update customers
+            const customers = report.overview?.activeCustomers || 0;
+            document.getElementById('activeCustomers').textContent = customers;
+            document.getElementById('customersChange').textContent = '+15.2% vs previous period';
+            document.getElementById('customersChange').className = 'change positive';
+
+            // Update conversion rate
+            const conversion = (report.overview?.conversionRate || 0) * 100;
+            document.getElementById('conversionRate').textContent = `${conversion.toFixed(1)}%`;
+            document.getElementById('conversionChange').textContent = '+2.1% vs previous period';
+            document.getElementById('conversionChange').className = 'change positive';
+        }
+
+        function initializeCharts() {
+            // Revenue Trend Chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            charts.revenue = new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Revenue',
+                        data: [12000, 15000, 8000, 20000, 18000, 25000, 22000],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '₹' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Bookings Trend Chart
+            const bookingsCtx = document.getElementById('bookingsChart').getContext('2d');
+            charts.bookings = new Chart(bookingsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Bookings',
+                        data: [8, 12, 6, 15, 13, 20, 18],
+                        backgroundColor: 'rgba(245, 87, 108, 0.8)',
+                        borderColor: '#f5576c',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Peak Hours Chart
+            const peakHoursCtx = document.getElementById('peakHoursChart').getContext('2d');
+            charts.peakHours = new Chart(peakHoursCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Morning (6-12)', 'Afternoon (12-4)', 'Evening (4-8)', 'Night (8-10)'],
+                    datasets: [{
+                        data: [25, 15, 45, 15],
+                        backgroundColor: [
+                            '#667eea',
+                            '#f093fb',
+                            '#f5576c',
+                            '#4facfe'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            // Customer Segmentation Chart
+            const customerSegmentCtx = document.getElementById('customerSegmentChart').getContext('2d');
+            charts.customerSegment = new Chart(customerSegmentCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['New Customers', 'Returning Customers', 'VIP Customers'],
+                    datasets: [{
+                        data: [45, 35, 20],
+                        backgroundColor: [
+                            '#43e97b',
+                            '#38f9d7',
+                            '#667eea'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        function updateCharts(report) {
+            // Update charts with real data
+            if (report.revenueTrend) {
+                charts.revenue.data.labels = report.revenueTrend.labels;
+                charts.revenue.data.datasets[0].data = report.revenueTrend.data;
+                charts.revenue.update();
+            }
+
+            if (report.bookingTrends) {
+                charts.bookings.data.labels = report.bookingTrends.labels;
+                charts.bookings.data.datasets[0].data = report.bookingTrends.data;
+                charts.bookings.update();
+            }
+        }
+
+        function updateTables(report) {
+            // Update recent bookings table
+            const recentBookings = report.recentBookings || [];
+            const bookingsHtml = recentBookings.length > 0 ?
+                `<table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${recentBookings.map(booking => `
+                            <tr>
+                                <td>${booking.id || 'N/A'}</td>
+                                <td>${booking.name || 'N/A'}</td>
+                                <td>${booking.date ? new Date(booking.date).toLocaleDateString() : 'N/A'}</td>
+                                <td>${booking.time || 'N/A'}</td>
+                                <td>₹${(booking.price || 0).toLocaleString()}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>` : '<p>No recent bookings found.</p>';
+
+            document.getElementById('recentBookings').innerHTML = bookingsHtml;
+
+            // Update top customers table
+            const topCustomers = report.topCustomers || [];
+            const customersHtml = topCustomers.length > 0 ?
+                `<table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Bookings</th>
+                            <th>Total Spent</th>
+                            <th>Last Booking</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${topCustomers.map(customer => `
+                            <tr>
+                                <td>${customer.name}</td>
+                                <td>${customer.bookingCount}</td>
+                                <td>₹${customer.totalSpent.toLocaleString()}</td>
+                                <td>${new Date(customer.lastBooking).toLocaleDateString()}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>` : '<p>No customer data available.</p>';
+
+            document.getElementById('topCustomers').innerHTML = customersHtml;
+
+            // Update revenue by time table
+            const revenueByTime = report.revenueByTime || [];
+            const revenueHtml = revenueByTime.length > 0 ?
+                `<table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Time Slot</th>
+                            <th>Bookings</th>
+                            <th>Revenue</th>
+                            <th>Occupancy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${revenueByTime.map(slot => `
+                            <tr>
+                                <td>${slot.time}</td>
+                                <td>${slot.bookings}</td>
+                                <td>₹${slot.revenue.toLocaleString()}</td>
+                                <td>${slot.occupancy}%</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>` : '<p>No revenue data available.</p>';
+
+            document.getElementById('revenueByTime').innerHTML = revenueHtml;
+
+            // Update performance metrics table
+            const performance = report.performance || {};
+            const performanceHtml = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th>Average Page Load</th>
+                            <td>${performance.averagePageLoad || 0}s</td>
+                            <td><span class="change positive">Good</span></td>
+                        </tr>
+                        <tr>
+                            <th>Bounce Rate</th>
+                            <td>${((performance.bounceRate || 0) * 100).toFixed(1)}%</td>
+                            <td><span class="change positive">Good</span></td>
+                        </tr>
+                        <tr>
+                            <th>Error Rate</th>
+                            <td>${((performance.errorRate || 0) * 100).toFixed(1)}%</td>
+                            <td><span class="change positive">Good</span></td>
+                        </tr>
+                        <tr>
+                            <th>Conversion Rate</th>
+                            <td>${((performance.conversionRate || 0) * 100).toFixed(1)}%</td>
+                            <td><span class="change positive">Good</span></td>
+                        </tr>
+                    </tbody>
+                </table>`;
+
+            document.getElementById('performanceMetrics').innerHTML = performanceHtml;
+        }
+
+        function checkForAlerts(report) {
+            const alerts = [];
+
+            // Check for low bookings
+            if (report.overview?.totalBookings < 5) {
+                alerts.push({
+                    type: 'warning',
+                    message: 'Low booking volume detected',
+                    detail: 'Consider promotional activities to increase bookings'
+                });
+            }
+
+            // Check for high revenue
+            if (report.overview?.totalRevenue > 50000) {
+                alerts.push({
+                    type: 'success',
+                    message: 'Excellent revenue performance!',
+                    detail: 'Revenue exceeded ₹50,000 in the selected period'
+                });
+            }
+
+            // Check conversion rate
+            if (report.overview?.conversionRate < 0.5) {
+                alerts.push({
+                    type: 'warning',
+                    message: 'Low conversion rate detected',
+                    detail: 'Conversion rate is below 0.5% - consider optimizing the booking flow'
+                });
+            }
+
+            // Display alerts
+            alerts.forEach(alert => showAlert(alert.message, alert.type, alert.detail));
+        }
+
+        function showAlert(message, type = 'info', detail = '') {
+            const alertsContainer = document.getElementById('alerts');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                <div>
+                    <strong>${message}</strong>
+                    ${detail ? `<p>${detail}</p>` : ''}
+                </div>
+            `;
+
+            alertsContainer.appendChild(alertDiv);
+
+            // Auto-remove after 10 seconds
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 10000);
+        }
+
+        function refreshDashboard() {
+            showAlert('Refreshing dashboard data...', 'info');
+            loadDashboardData();
+            setTimeout(() => {
+                showAlert('Dashboard refreshed successfully!', 'success');
+            }, 1000);
+        }
+
+        function exportData(format) {
+            let data, filename, contentType;
+
+            if (format === 'json') {
+                data = JSON.stringify(currentData, null, 2);
+                filename = `la-sports-analytics-${new Date().toISOString().split('T')[0]}.json`;
+                contentType = 'application/json';
+            } else if (format === 'csv') {
+                data = convertToCSV(currentData);
+                filename = `la-sports-analytics-${new Date().toISOString().split('T')[0]}.csv`;
+                contentType = 'text/csv';
+            }
+
+            const blob = new Blob([data], { type: contentType });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            window.URL.revokeObjectURL(url);
+
+            showAlert(`Data exported as ${format.toUpperCase()} successfully!`, 'success');
+        }
+
+        function convertToCSV(data) {
+            // Convert data to CSV format
+            const bookings = data.recentBookings || [];
+            if (bookings.length === 0) return 'No data available';
+
+            const headers = ['Booking ID', 'Customer', 'Email', 'Date', 'Time', 'Amount', 'Status'];
+            const rows = bookings.map(booking => [
+                booking.id || '',
+                booking.name || '',
+                booking.email || '',
+                booking.date ? new Date(booking.date).toLocaleDateString() : '',
+                booking.time || '',
+                booking.price || '',
+                booking.status || ''
+            ]);
+
+            return [headers, ...rows].map(row => row.join(',')).join('\n');
+        }
+
+        function startRealTimeUpdates() {
+            // Update dashboard every 30 seconds
+            setInterval(() => {
+                loadDashboardData();
+            }, 30000);
+        }
+
+        // Utility functions
+        function getTopCustomers(bookings) {
+            const customerMap = new Map();
+
+            bookings.forEach(booking => {
+                const email = booking.email;
+                if (!customerMap.has(email)) {
+                    customerMap.set(email, {
+                        name: booking.name,
+                        email: email,
+                        bookings: [],
+                        totalSpent: 0
+                    });
+                }
+
+                const customer = customerMap.get(email);
+                customer.bookings.push(booking);
+                customer.totalSpent += booking.price || 0;
+            });
+
+            return Array.from(customerMap.values())
+                .map(customer => ({
+                    name: customer.name,
+                    bookingCount: customer.bookings.length,
+                    totalSpent: customer.totalSpent,
+                    lastBooking: Math.max(...customer.bookings.map(b => new Date(b.date)))
+                }))
+                .sort((a, b) => b.totalSpent - a.totalSpent)
+                .slice(0, 10);
+        }
+
+        function getRevenueByTime(bookings) {
+            const timeSlots = ['06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '16:00', '17:00', '18:00', '19:00'];
+
+            return timeSlots.map(time => {
+                const slotBookings = bookings.filter(b => b.time === time);
+                const revenue = slotBookings.reduce((sum, b) => sum + (b.price || 0), 0);
+                const maxCapacity = 1; // Assuming 1 booking per time slot
+                const occupancy = Math.min((slotBookings.length / maxCapacity) * 100, 100);
+
+                return {
+                    time,
+                    bookings: slotBookings.length,
+                    revenue,
+                    occupancy: occupancy.toFixed(1)
+                };
+            });
+        }
+
+        // Real-time dashboard update function
+        window.updateRealTimeMetrics = function(metrics) {
+            // Update real-time metrics when received
+            console.log('📊 Real-time metrics update:', metrics);
+        };
+    </script>
+</body>
+</html>

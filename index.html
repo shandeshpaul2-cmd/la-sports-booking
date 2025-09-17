@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LA Sports - Premium Football Turf</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+    <script src="email-service-simple.js"></script>
+    <script src="email-service-real.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <span class="logo-text">LA SPORTS</span>
+                <i class="fas fa-futbol animated-ball"></i>
+            </div>
+            <div class="nav-menu" id="nav-menu">
+                <a href="#home" class="nav-link">Home</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#booking" class="nav-link">Book Now</a>
+                <a href="#gallery" class="nav-link">Gallery</a>
+                <a href="#contact" class="nav-link">Contact</a>
+            </div>
+            <div class="nav-toggle" id="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-background">
+            <video autoplay muted loop playsinline class="bg-video">
+                <source src="IMG_1084.MOV" type="video/mp4">
+            </video>
+            <div class="bg-overlay"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">
+                    <span class="title-line">Kick Off</span>
+                    <span class="title-line">Your Game</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Experience world-class artificial turf designed for the ultimate football experience
+                </p>
+                <div class="hero-badges">
+                    <div class="badge">
+                        <div class="badge-text">Sporting Partner</div>
+                        <div class="badge-icon">
+                            <img src="Hennur Road (1080 x 1080 px).png" alt="Decathlon" class="badge-logo">
+                        </div>
+                    </div>
+                </div>
+
+                <a href="#booking" class="cta-button">
+                    <span>Book Your Slot</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            <div class="hero-visual">
+                <div class="football-container">
+                    <i class="fas fa-futbol hero-football"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <div class="section-header">
+                <h2>About Our Facility</h2>
+                <p>Experience football like never before</p>
+            </div>
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>World-Class Football Turf</h3>
+                    <p>LA Sports offers premium artificial turf that provides the perfect surface for both casual games and competitive matches. Our facility is designed to give you the best football experience possible.</p>
+                    
+                                    <div class="amenities">
+                    <h4>Our Amenities</h4>
+                    <div class="amenity-grid">
+                        <div class="amenity">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Floodlights</span>
+                        </div>
+                        <div class="amenity">
+                            <i class="fas fa-parking"></i>
+                            <span>Free Parking</span>
+                        </div>
+                        <div class="amenity">
+                            <i class="fas fa-shower"></i>
+                            <span>Changing Rooms</span>
+                        </div>
+                        <div class="amenity">
+                            <i class="fas fa-tint"></i>
+                            <span>Drinking Water</span>
+                        </div>
+                        <div class="amenity">
+                            <i class="fas fa-tshirt"></i>
+                            <span>Bibs & Balls</span>
+                        </div>
+                    </div>
+                    
+
+                </div>
+                </div>
+                <div class="about-image">
+                    <div class="image-container">
+                        <img src="IMG_1083.JPG" alt="LA Sports Football Turf" class="turf-image">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section id="booking" class="booking">
+        <div class="container">
+            <div class="section-header">
+                <h2>Book Your Slot</h2>
+                <p>Quick & Easy Booking</p>
+            </div>
+            
+            <!-- Simple Booking Form -->
+            <div class="booking-form">
+                <!-- Step 1: Date & Time -->
+                <div class="booking-step active" id="step-1">
+                    <div class="step-header">
+                        <div class="step-number">1</div>
+                        <div class="step-info">
+                            <h3>Select Date & Time</h3>
+                            <p>Choose when you want to play (1 hour sessions)</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Date Selection -->
+                    <div class="date-selection">
+                        <h4>Select Date</h4>
+                        <div class="date-row">
+                            <div class="date-scroll" id="date-scroll">
+                                <!-- Dates will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Time Selection -->
+                    <div class="time-selection" id="time-selection" style="display: none;">
+                        <h4>Select Time</h4>
+                        <div class="time-grid" id="time-grid">
+                            <!-- Time slots will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Details -->
+                <div class="booking-step" id="step-2">
+                    <div class="step-header">
+                        <div class="step-number">2</div>
+                        <div class="step-info">
+                            <h3>Your Details</h3>
+                            <p>We'll use this to confirm your booking</p>
+                        </div>
+                    </div>
+                    
+                    <div class="details-form">
+                        <div class="form-field">
+                            <input type="text" id="booking-name" placeholder="Full Name" required>
+                        </div>
+                        <div class="form-field">
+                            <input type="email" id="booking-email" placeholder="Email Address" required>
+                        </div>
+                        <div class="form-field">
+                            <input type="tel" id="booking-phone" placeholder="Phone Number" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Confirm -->
+                <div class="booking-step" id="step-3">
+                    <div class="step-header">
+                        <div class="step-number">3</div>
+                        <div class="step-info">
+                            <h3>Confirm Booking</h3>
+                            <p>Review your details</p>
+                        </div>
+                    </div>
+                    
+                    <div class="booking-summary">
+                        <div class="summary-item">
+                            <span class="label">Date:</span>
+                            <span class="value" id="confirm-date">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="label">Time:</span>
+                            <span class="value" id="confirm-time">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="label">Duration:</span>
+                            <span class="value" id="confirm-duration">1 Hour</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="label">Name:</span>
+                            <span class="value" id="confirm-name">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="label">Email:</span>
+                            <span class="value" id="confirm-email">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="label">Phone:</span>
+                            <span class="value" id="confirm-phone">-</span>
+                        </div>
+                        <div class="summary-total">
+                            <span class="label">Total:</span>
+                            <span class="value" id="confirm-total">₹0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="booking-nav">
+                <button class="nav-btn back" id="back-btn" style="display: none;">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Back</span>
+                </button>
+                <button class="nav-btn next" id="next-btn" disabled>
+                    <span>Continue</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                <button class="nav-btn confirm" id="confirm-btn" style="display: none;">
+                    <i class="fas fa-check"></i>
+                    <span>Confirm Booking</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="gallery">
+        <div class="container">
+            <div class="section-header">
+                <h2>Gallery</h2>
+                <p>See our facility in action</p>
+            </div>
+            <div class="gallery-carousel">
+                <div class="carousel-container">
+                    <div class="carousel-track">
+                        <div class="gallery-item" data-category="turf">
+                            <img src="IMG_1077.JPG" alt="LA Sports Main Turf" class="gallery-image" loading="lazy">
+                            <div class="gallery-overlay">
+                                <h4>Main Turf</h4>
+                                <p>FIFA-approved artificial grass</p>
+                            </div>
+                        </div>
+                        <div class="gallery-item" data-category="facility">
+                            <img src="3d9bdeed-3bad-462d-921c-902f12821c3a.jpeg" alt="LA Sports Facility" class="gallery-image" loading="lazy">
+                            <div class="gallery-overlay">
+                                <h4>Premium Facility</h4>
+                                <p>World-class sports infrastructure</p>
+                            </div>
+                        </div>
+                        <div class="gallery-item" data-category="action">
+                            <img src="72292280-5798-461a-8143-17d8ff6d0b27.jpeg" alt="Game Action" class="gallery-image" loading="lazy">
+                            <div class="gallery-overlay">
+                                <h4>Game Action</h4>
+                                <p>Intense 5-a-side matches</p>
+                            </div>
+                        </div>
+                        <div class="gallery-item" data-category="turf">
+                            <img src="b71e96c8-dde1-46bf-8082-ff15a2b00685.jpeg" alt="Turf View" class="gallery-image" loading="lazy">
+                            <div class="gallery-overlay">
+                                <h4>Perfect Turf</h4>
+                                <p>Professional playing surface</p>
+                            </div>
+                        </div>
+                        <div class="gallery-item" data-category="facility">
+                            <img src="be9c9a4b-2203-48a9-a4f6-5565941b6000.jpeg" alt="Facility Overview" class="gallery-image" loading="lazy">
+                            <div class="gallery-overlay">
+                                <h4>Complete Facility</h4>
+                                <p>Everything you need for the perfect game</p>
+                            </div>
+                        </div>
+                        <div class="gallery-item" data-category="action">
+                            <img src="cce0b9c6-a96d-40c9-82dc-ab7375c4cd7e.jpeg" alt="Sports Action" class="gallery-image" loading="lazy">
+                            <div class="gallery-overlay">
+                                <h4>Sports Excellence</h4>
+                                <p>Where champions are made</p>
+                            </div>
+                        </div>
+                        <!-- Duplicate items for seamless loop -->
+                        <div class="gallery-item" data-category="turf">
+                            <img src="IMG_1077.JPG" alt="LA Sports Main Turf" class="gallery-image" loading="lazy">
+                            <div class="gallery-overlay">
+                                <h4>Main Turf</h4>
+                                <p>FIFA-approved artificial grass</p>
+                            </div>
+                        </div>
+                        <div class="gallery-item" data-category="facility">
+                            <img src="3d9bdeed-3bad-462d-921c-902f12821c3a.jpeg" alt="LA Sports Facility" class="gallery-image" loading="lazy">
+                            <div class="gallery-overlay">
+                                <h4>Premium Facility</h4>
+                                <p>World-class sports infrastructure</p>
+                            </div>
+                        </div>
+                        <div class="gallery-item" data-category="action">
+                            <img src="72292280-5798-461a-8143-17d8ff6d0b27.jpeg" alt="Game Action" class="gallery-image" loading="lazy">
+                            <div class="gallery-overlay">
+                                <h4>Game Action</h4>
+                                <p>Intense 5-a-side matches</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-controls">
+                    <button class="carousel-btn prev" onclick="moveCarousel(-1)">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="carousel-btn next" onclick="moveCarousel(1)">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div class="carousel-dots">
+                    <span class="dot active" onclick="goToSlide(0)"></span>
+                    <span class="dot" onclick="goToSlide(1)"></span>
+                    <span class="dot" onclick="goToSlide(2)"></span>
+                    <span class="dot" onclick="goToSlide(3)"></span>
+                    <span class="dot" onclick="goToSlide(4)"></span>
+                    <span class="dot" onclick="goToSlide(5)"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <div class="section-header">
+                <h2>Contact Us</h2>
+                <p>Get in touch for any inquiries</p>
+            </div>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <h4>Address</h4>
+                            <p>49/2B, near Manisha Township, Athina Twp, Bileshivale, Bengaluru, Karnataka 560077</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <h4>Phone</h4>
+                            <p>+91 78920 03089</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <h4>Email</h4>
+                            <p>lasportshennur@gmail.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <h4>Opening Hours</h4>
+                            <div class="timings">
+                                <div class="timing-slot">
+                                    <span class="timing-label">Morning:</span>
+                                    <span class="timing-hours">06:00 AM - 12:30 PM</span>
+                                </div>
+                                <div class="timing-slot">
+                                    <span class="timing-label">Evening:</span>
+                                    <span class="timing-hours">04:00 PM - 08:00 PM</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-map">
+                    <div class="map-container">
+                        <a href="https://share.google/ZgWIjsKtb34EveLBq" target="_blank" class="map-link">
+                            <div class="map-placeholder">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <p>View on Google Maps</p>
+                                <small>Tap to open location</small>
+                                <div class="map-button">
+                                    <i class="fas fa-external-link-alt"></i>
+                                    Open Maps
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-futbol"></i>
+                        <span>LA Sports</span>
+                    </div>
+                    <p>Premium football turf for the ultimate playing experience. Book your slot today and kick off your game!</p>
+                    <div class="social-links">
+                        <a href="https://www.instagram.com/lasportshennur?igsh=MW43ZGdobzB1ZnFiNQ==" target="_blank"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#booking">Book Now</a></li>
+                        <li><a href="#gallery">Gallery</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Services</h4>
+                    <ul>
+                        <li>6-a-side Football</li>
+                        <li>Tournaments & Leagues</li>
+                        <li>Training Sessions</li>
+                        <li>Corporate Events</li>
+                        <li>Birthday Parties</li>
+                        <li>Team Building</li>
+                        <li>Professional Coaching</li>
+                        <li>Friendly Matches</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Newsletter</h4>
+                    <p>Subscribe for updates and special offers</p>
+                    <form class="newsletter-form">
+                        <input type="email" placeholder="Enter your email">
+                        <button type="submit">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 LA Sports. All rights reserved.</p>
+                <a href="admin.html" class="secret-admin-link" title="Admin Access">2025 LA Sports</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Email Services -->
+    <script src="email-service-real.js"></script>
+    <script src="email-service-simple.js"></script>
+    
+    <!-- Main Script -->
+    <script>
+        // Simple test to verify JavaScript is working
+        console.log('🧪 Test: JavaScript is loading');
+
+        // Test function to verify DOM elements exist
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🧪 Test: DOM loaded');
+
+            const dateScroll = document.getElementById('date-scroll');
+            const timeGrid = document.getElementById('time-grid');
+            const timeSelection = document.getElementById('time-selection');
+
+            console.log('🧪 Test: DOM elements found:', {
+                dateScroll: !!dateScroll,
+                timeGrid: !!timeGrid,
+                timeSelection: !!timeSelection
+            });
+
+            // Test time selection visibility
+            if (timeSelection) {
+                console.log('🧪 Test: Time selection initial display:', timeSelection.style.display);
+            }
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+</html> 
